@@ -44,6 +44,7 @@ export default defineConfig({
             { text: 'MCP', link: '/setup/mcp-configuration' },
             { text: 'Codegraph', link: '/setup/codegraph' },
             { text: 'Voice', link: '/setup/voice-config' },
+            { text: 'Event Hooks', link: '/setup/event-hooks' },
             { text: 'llama.cpp', link: '/setup/llama' },
             { text: 'Troubleshooting', link: '/setup/troubleshooting' }
           ]

@@ -38,6 +38,7 @@ public interface PeonConstants {
     String PREF_VOICE_LANGUAGE = "voice.language";   // e.g. "en", "de" — empty = auto-detect
     String PREF_VOICE_MIXER    = "voice.mixer";       // mixer name — empty = system default
 
+    String PREF_EVENT_PROFILES = "event.profiles";   // JSON: {active, profiles: Map<name, Map<PeonEvent, List<NotificationAction>>>}
 
     String PREF_MODEL            = LlmConfigKeys.MODEL;
 

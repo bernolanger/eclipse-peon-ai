@@ -23,6 +23,10 @@ public class ImageUtil {
     public static final String BRAIN_DARK = "platform:/plugin/org.sterl.llmpeon/icons/brain_dark.svg";
     public static final String ADD_NEW_TAB = "platform:/plugin/org.sterl.llmpeon/icons/add-new-tab.svg";
     public static final String ADD_NEW_TAB_DARK = "platform:/plugin/org.sterl.llmpeon/icons/add-new-tab_dark.svg";
+    public static final String EVENT_HOOKS = "platform:/plugin/org.sterl.llmpeon/icons/event-hooks.svg";
+    public static final String EVENT_HOOKS_DARK = "platform:/plugin/org.sterl.llmpeon/icons/event-hooks_dark.svg";
+    public static final String EVENT_HOOKS_OFF = "platform:/plugin/org.sterl.llmpeon/icons/event-hooks_off.svg";
+    public static final String EVENT_HOOKS_OFF_DARK = "platform:/plugin/org.sterl.llmpeon/icons/event-hooks_off_dark.svg";
 
     private static final String COMPACT_PATH =      "platform:/plugin/org.sterl.llmpeon/icons/compact.svg";
     private static final String COMPACT_DARK_PATH = "platform:/plugin/org.sterl.llmpeon/icons/compact_dark.svg";

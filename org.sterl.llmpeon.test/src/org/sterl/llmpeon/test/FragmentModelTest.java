@@ -20,12 +20,13 @@ import org.w3c.dom.NodeList;
 
 /**
  * Structural wiring check of the chat view's e4 fragment (fragment.e4xmi): every toolbar action of
- * the view — Agent Memory and, since R-TABS-10, the new chat tab — has a Command and a Handler
- * pointing at its thin routing class, and the two reference each other. The part descriptor carries
- * NO toolbar — the toolbar is built at runtime by {@code AIChatView.ensureChatToolbar} (the single
- * mechanism: persisted MParts from older versions never receive a descriptor toolbar via model
- * merge). Pure XML structure — headless, no e4 runtime; rendering the toolbar and executing the
- * handler needs the workbench and is covered by Paul's smoke test.
+ * the view — Agent Memory, the new chat tab (R-TABS-10) and the event-profile quick switcher —
+ * has a Command and a Handler pointing at its thin routing class, and the two reference each
+ * other. The part descriptor carries NO toolbar — the toolbar is built at runtime by {@code
+ * AIChatView.ensureChatToolbar} (the single mechanism: persisted MParts from older versions never
+ * receive a descriptor toolbar via model merge). Pure XML structure — headless, no e4 runtime;
+ * rendering the toolbar and executing the handler needs the workbench and is covered by Paul's
+ * smoke test.
  */
 public class FragmentModelTest {
 
@@ -38,7 +39,10 @@ public class FragmentModelTest {
             "bundleclass://org.sterl.llmpeon/org.sterl.llmpeon.parts.toolbar.AgentMemoryHandler";
     private static final String NEW_TAB_HANDLER_CLASS =
             "bundleclass://org.sterl.llmpeon/org.sterl.llmpeon.parts.toolbar.NewChatTabHandler";
+    private static final String EVENT_PROFILE_HANDLER_CLASS =
+            "bundleclass://org.sterl.llmpeon/org.sterl.llmpeon.parts.toolbar.EventProfileSwitchHandler";
 
+    // UC-EVENTHOOK-53
     @Test
     public void fragmentWiresCommandAndHandlerWithoutDescriptorToolbar() throws Exception {
         Document doc = fragmentModel();
@@ -54,11 +58,13 @@ public class FragmentModelTest {
         assertTrue("no HandledToolItem may remain in the fragment — the runtime builds it",
                 ofType(all, TOOL_ITEM_TYPE).isEmpty());
 
-        // THEN both toolbar actions of the view are wired, the new-tab pair included
+        // THEN all toolbar actions of the view are wired, the quick switcher pair included
         assertActionWired(all, "org.sterl.llmpeon.command.showAgentMemory",
                 "org.sterl.llmpeon.handler.showAgentMemory", HANDLER_CLASS);
         assertActionWired(all, "org.sterl.llmpeon.command.newChatTab",
                 "org.sterl.llmpeon.handler.newChatTab", NEW_TAB_HANDLER_CLASS);
+        assertActionWired(all, "org.sterl.llmpeon.command.switchEventProfile",
+                "org.sterl.llmpeon.handler.switchEventProfile", EVENT_PROFILE_HANDLER_CLASS);
     }
 
     /**

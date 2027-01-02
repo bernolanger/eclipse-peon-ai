@@ -43,12 +43,19 @@
             category="org.sterl.llmpeon.prefs.AiPeon"
             class="org.sterl.llmpeon.parts.config.VoicePreferenceView">
       </page>
+      <page
+            id="org.sterl.llmpeon.prefs.EventNotifications"
+            name="Peon event hooks"
+            category="org.sterl.llmpeon.prefs.AiPeon"
+            class="org.sterl.llmpeon.parts.config.EventNotificationPreferenceView">
+      </page>
    </extension>
 
    <extension point="org.eclipse.core.runtime.preferences">
       <initializer class="org.sterl.llmpeon.parts.config.LlmPreferenceInitializer"/>
       <initializer class="org.sterl.llmpeon.parts.config.McpPreferenceInitializer"/>
       <initializer class="org.sterl.llmpeon.parts.config.VoicePreferenceInitializer"/>
+      <initializer class="org.sterl.llmpeon.parts.config.NotificationPreferenceInitializer"/>
    </extension>
 
    <extension point="org.eclipse.e4.ui.css.swt.theme">

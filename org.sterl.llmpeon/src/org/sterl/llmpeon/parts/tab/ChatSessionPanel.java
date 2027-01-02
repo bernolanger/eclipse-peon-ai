@@ -49,6 +49,8 @@ import org.sterl.llmpeon.parts.config.VoicePreferenceInitializer;
 import org.sterl.llmpeon.parts.config.widgets.ModelComboWidget;
 import org.sterl.llmpeon.parts.log.EclipseSlf4jLogger;
 import org.sterl.llmpeon.parts.monitor.EclipseAiMonitor;
+import org.sterl.llmpeon.parts.notifications.PeonEvent;
+import org.sterl.llmpeon.parts.notifications.PeonNotifier;
 import org.sterl.llmpeon.parts.shared.EclipseUtil;
 import org.sterl.llmpeon.parts.shell.ShellApprovalService;
 import org.sterl.llmpeon.parts.widget.ActionsBarWidget;
@@ -101,6 +103,14 @@ public class ChatSessionPanel implements EclipseAiMonitor {
     /** R-TC-9: shell-approval wiring — autonomy is evaluated per shell call (R-TC-7),
      *  so an agent switch needs no provider refresh. */
     private final ShellApprovalService shellApproval;
+
+    /** Event notifications (question/done/error/abort/rate-limit → configured action lists).
+     *  The shell supplier feeds the FOCUS action — null/disposed = FOCUS does nothing. */
+    private final PeonNotifier notifier;
+    /** When the current TURN started (claim granted in {@code submitAiJob}) — the age at
+     *  a fire is the profile's minimum-duration gate input. 0 = no turn yet; a fire then
+     *  reads as "infinitely old" and is never gated. */
+    private volatile long turnStartMillis = 0;
 
     private final AtomicReference<IProgressMonitor> monitorRef = new AtomicReference<>(new NullProgressMonitor());
     /** R-ST1 / Jon point 6: ONE owner per tab — « one turn or one action, never both ».
@@ -160,6 +170,10 @@ public class ChatSessionPanel implements EclipseAiMonitor {
                 : message -> windowServices.mcpProblems().report(message, this::onMcpProblem));
         shellApproval = new ShellApprovalService(
             aiService.getSharedToolService(), this::showQuestion, aiService::getActiveAgent);
+        notifier = new PeonNotifier(() -> {
+            Composite host = parent;
+            return host == null || host.isDisposed() ? null : host.getShell();
+        });
         buildUi();
     }
 
@@ -770,6 +784,7 @@ public class ChatSessionPanel implements EclipseAiMonitor {
             rejectBusy();
             return;
         }
+        turnStartMillis = System.currentTimeMillis(); // the duration gate measures from HERE
         LOG.info("turn submit: agent=" + agent.getName());
         lockWhileWorking(true);
         chatHistory.updateLiveResponse("waiting for AI...", 0, null); // immediate turn feedback (onChatMessage repeats it)
@@ -780,6 +795,7 @@ public class ChatSessionPanel implements EclipseAiMonitor {
             ChatResponse cr = null;
             try {
                 cr = aiService.call(messageToSend, this);
+                fireIfAlive(PeonEvent.DONE); // the turn ran through — compaction never gets here
             } catch (Exception e) {
                 ex = handleChatException(e);
                 AgentErrorMemory.recordIfTerminal(agent.getMemory(), e);
@@ -825,6 +841,15 @@ public class ChatSessionPanel implements EclipseAiMonitor {
         });
     }
 
+    /** Event notifications only while this panel is alive — a tab closed mid-turn cancels the
+     *  monitor too, and closing a tab must not sound "stopped". The turn's age rides along:
+     *  the profile's minimum-duration gate suppresses everything below its threshold. */
+    private void fireIfAlive(PeonEvent event) {
+        Composite host = parent;
+        if (host == null || host.isDisposed()) return;
+        notifier.fire(event, System.currentTimeMillis() - turnStartMillis);
+    }
+
     /** kind-driven refusal display (guardrail: kind() is not decorative — it picks the noun). */
     private void rejectBusy() {
         var what = turnClaim.kind() == TurnClaim.Kind.ACTION
@@ -835,12 +860,17 @@ public class ChatSessionPanel implements EclipseAiMonitor {
 
     private Exception handleChatException(Exception e) {
         if (e == null) return null;
-        if (isCanceled()) return null;
+        if (isCanceled()) {
+            fireIfAlive(PeonEvent.ABORT);
+            return null;
+        }
         if (ExceptionUtil.isCanceled(e)) {
+            fireIfAlive(PeonEvent.ABORT);
             return null;
         }
         if (ExceptionUtil.isRateLimit(e)) {
             onChatResponse(new SimpleMessage(Type.PROBLEM, "API rate limit! " + e.getMessage()));
+            fireIfAlive(PeonEvent.RATE_LIMIT);
             return null;
         }
         LOG.warn("Failed to call LLM " + aiService.getConfig(), e);
@@ -848,6 +878,7 @@ public class ChatSessionPanel implements EclipseAiMonitor {
             aiService.getActiveAgent().getMemory().printMessages();
         }
         onChatResponse(new SimpleMessage(Type.PROBLEM, e.getMessage()));
+        fireIfAlive(PeonEvent.ERROR);
         return e;
     }
 
@@ -915,6 +946,9 @@ public class ChatSessionPanel implements EclipseAiMonitor {
             // The question message scrolled to the bottom before the widget grew — the layout
             // shrunk the chat viewport since, so scroll again or the last lines are covered (R-UI1).
             chatHistory.scrollToBottom();
+            // The agent waits for the user — AskUserTool questions and shell approvals both
+            // arrive through this presenter (one hook, one event).
+            fireIfAlive(PeonEvent.QUESTION);
         });
     }
 

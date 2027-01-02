@@ -16,6 +16,7 @@ den verlinkten Stories.
 | Shared-Config-Verzeichnis + State-Trennung | `~/.peon` = config-only, History = workspace-scoped | [peon-config-directory.md](../org.sterl.llmpeon.core/docs/peon-config-directory.md) |
 | Workspace Memory (memory*-Tools) | Eclipse Instance-Preferences, user-global | [context-architecture.md](../org.sterl.llmpeon.core/docs/context-architecture.md) |
 | Agent-History | `.metadata/.plugins/org.sterl.llmpeon/state/<agent>-history.jsonl` (kein State in `~/.peon`; Altbestand wird nicht übernommen) | [peon-config-directory.md](../org.sterl.llmpeon.core/docs/peon-config-directory.md) |
+| Event hooks (Profiles mit Ereignis→Aktionslisten: Sound/System-Beep/Programm/OS-Notification/TTS/Fokus) | Eclipse Preferences — eigene Page „Peon event hooks", Key `event.profiles` (InstanceScope, JSON: aktive + benannte Profiles; Standard `active: null` = **None** — es feuert nichts, bis ein Profil gewählt wird) | [event-hooks.md](../org.sterl.llmpeon/docs/event-hooks.md) |
 
 **Basis vs. Override (2026-09-12):** Die URL auf der Basic-Page ist die Basis für **alle** Agenten
 ohne eigenen Override — der Dev-Agent trägt standardmäßig **keinen eigenen** URL und erbt die
